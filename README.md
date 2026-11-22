@@ -162,13 +162,16 @@ kernel 提出の操作履歴 `data/submissions.jsonl` と、CV / LB をまとめ
 
 [kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md)は[Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/)を入口に、原記事・スライド・論文・コードを確認して実験候補を絞ります。読めなかった資料は未確認とし、追加依存は不要です。依頼例：「kaggle-knowledge-researchを使い、現在の課題に近い解法から、出典と適用条件付きで実験候補を3件以内に絞ってください。」
 
+PDFの抽出・画像化・OCRが必要な場合は、同梱の[Anthropic PDF skill](.claude/skills/pdf/SKILL.md)を使います。処理用ライブラリやOCRツールは必要時だけ追加します。
+
 ## Claude Codeのコストを抑える
 
 常設指示を短くし、定型的な検索・既存ログの要約用にHaikuの`quick-reader`を用意しています。簡単な作業は`/model`で手動切替も可能です。使い方と費用の確認は[モデル・コンテキストの説明](docs/claude_code.md)を参照してください。
 
 ## Claude CodeとCodexを併用する
 
-両方を別ターミナルで起動できます。編集対象・実験名・出力先を分け、同じコードを並行変更する場合はgit worktree等で作業場所を分けます。実験メモと提出ログは共通ルールで記録します。
+異なるモデルから独立した実験案や反証を得て、アプローチの幅を広げます。依頼例と比較方法は[別モデルを使う手順](docs/experiment_workflow.md#別モデルで選択肢を増やす必要時のみ)を参照してください。両方を別ターミナルで起動する場合も、実験メモと提出ログは共通ルールで記録します。
+編集対象・実験名・出力先を分け、同じコードを並行変更する場合はgit worktree等で作業場所を分けます。
 
 Claude CodeからCodexへレビューや作業を依頼したい場合は、任意で[OpenAIのcodex-plugin-cc](https://github.com/openai/codex-plugin-cc)を使えます。別々に起動するだけなら不要です。利用にはNode.js 18.18以降とCodexの認証が必要です。
 Claude Code内で次を実行します（テンプレートにはpluginを同梱・自動導入しません）。
@@ -195,4 +198,4 @@ commit 時にも lint・format を実行したい場合は、`uv run pre-commit 
 
 ## License
 
-[MIT](LICENSE)。同梱 skill は [NVIDIA の MIT License](.claude/skills/nvidia-kaggle-skill/LICENSE) に従います。
+[MIT](LICENSE)。同梱の外部skillはそれぞれ [NVIDIA の MIT License](.claude/skills/nvidia-kaggle-skill/LICENSE)、[Anthropic の Apache-2.0 License](.claude/skills/pdf/LICENSE.txt) に従います。

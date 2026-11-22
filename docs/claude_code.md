@@ -7,6 +7,7 @@
 - セッション全体を軽いモデルにするなら`/model`でHaikuを選ぶ。起動時は`claude --model haiku`。実装・設計へ戻る際は`/model`でSonnet等を選ぶ。
 - メインのモデルを維持したまま定型作業を分ける場合は、同梱の`quick-reader`を使う。例：「quick-readerでexp003のSESSION_NOTES.mdから失敗理由とNext actionだけを抽出して」。モデルは定義の`model: haiku`を使う。
 - `quick-reader`のツールはRead・Glob・Grepのみ。ファイル編集やコマンド実行はせず、実験設計・metric・リーク・採否はメインへ返す。単純な編集は手動でモデルを切り替えて行える。
+- 別モデルでアプローチを増やす場合は[独立案・反証の手順](experiment_workflow.md#別モデルで選択肢を増やす必要時のみ)を使う。Codexへの依頼は、Haikuによる定型作業の省コスト化とは目的が異なる。
 - 全タスクの難易度を判定してメインのモデルを自動切替する設定は、このテンプレートにはない。subagentへの委譲はClaudeの判断に依存し、指示文だけでは実行やモデル選択を保証できない。
 
 ## 設定と費用の確認

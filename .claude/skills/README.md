@@ -6,8 +6,18 @@ Project-local skills (Claude Code discovers them; Codex can read the relevant `S
 |---|---|
 | [nvidia-kaggle-skill](nvidia-kaggle-skill/SKILL.md) | Kaggle content retrieval and operations |
 | [kaggle-knowledge-research](kaggle-knowledge-research/SKILL.md) | Cross-competition research via Everyday Kaggle News; reads linked articles, slides, papers, and code with explicit evidence limits |
+| [pdf](pdf/SKILL.md) | Anthropic PDF extraction, tables, images, and OCR guidance; dependencies installed only when needed |
 
 The research skill is maintained in this template, uses existing browsing tools, and needs no additional runtime packages. The upstream revision below applies only to the NVIDIA skill.
+
+## Anthropic PDF skill
+
+- Upstream: https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/pdf
+- Vendored revision: `e4bb5d960d87126ff3b3a8af1a104b7db67560ba` (2026-11-22)
+- License: Apache-2.0; see [pdf/LICENSE.txt](pdf/LICENSE.txt). No local changes to the vendored files.
+- Read `pdf/SKILL.md` only for PDF work, then the relevant reference if needed. Research uses extraction/rendering; form-filling workflows are unrelated unless explicitly requested.
+- Python PDF libraries, Poppler, and OCR tools are not added to the template dependencies. Check availability and install only what the requested task needs. Prefer existing browsing tools if they suffice.
+- Before updating, review the upstream diff, replace the complete `pdf/` directory with its license, and update the revision here.
 
 ## NVIDIA skill
 
@@ -22,7 +32,7 @@ The research skill is maintained in this template, uses existing browsing tools,
 
 - Upstream: https://github.com/NVIDIA/nvidia-kaggle
 - Vendored revision: `2b78cf29f5f30680764292a6592de8d53d4147a8`
-- Upstream checked: 2026-11-06; `main` matches the vendored revision (no update needed).
+- Upstream checked: 2026-11-22; `main` matches the vendored revision (no update needed).
 - License: MIT; see `nvidia-kaggle-skill/LICENSE`
 - Local compatibility changes: removed unsupported `permissions` frontmatter and use the root `uv` environment
 
