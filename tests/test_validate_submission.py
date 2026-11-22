@@ -75,3 +75,35 @@ def test_validate_submission_requires_exact_allowed_labels(tmp_path) -> None:
         assert "prediction values outside allowed labels: ['label']" in validate_submission(
             submission, sample, allowed_values=allowed
         )
+
+
+def test_validate_submission_allows_reordering_but_not_wrong_ids(tmp_path) -> None:
+    sample = tmp_path / "sample.csv"
+    submission = tmp_path / "submission.csv"
+    sample.write_text("id,target\n001,0\n002,0\n")
+    submission.write_text("id,target\n002,0.8\n001,0.2\n")
+    assert validate_submission(submission, sample, check_id_order=False) == []
+    submission.write_text("id,target\n002,0.8\n003,0.2\n")
+    assert "id values differ from sample submission" in validate_submission(
+        submission, sample, check_id_order=False
+    )
+
+
+def test_validate_submission_compares_composite_keys_not_individual_columns(tmp_path) -> None:
+    sample = tmp_path / "sample.csv"
+    submission = tmp_path / "submission.csv"
+    sample.write_text("store,date,target\na,1,0\nb,2,0\n")
+    submission.write_text("store,date,target\na,2,0.8\nb,1,0.2\n")
+    assert "id values differ from sample submission" in validate_submission(
+        submission, sample, id_columns=["store", "date"], check_id_order=False
+    )
+
+
+def test_validate_submission_reports_id_missing_from_sample(tmp_path) -> None:
+    sample = tmp_path / "sample.csv"
+    submission = tmp_path / "submission.csv"
+    sample.write_text("id,target\n1,0\n")
+    submission.write_text("other,target\n1,0.2\n")
+    assert "id_columns not found in sample: other" in validate_submission(
+        submission, sample, id_columns=["other"]
+    )

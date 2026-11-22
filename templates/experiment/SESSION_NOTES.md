@@ -6,7 +6,7 @@
 
 - Experiment / started:
 - Parent / anchor experiment and config:
-- Hypothesis / mechanism / evidence and sources:
+- Hypothesis / mechanism / evidence and sources / result that would falsify it:
 - Change / leakage or rule risk:
 - Budget (runtime / cost / max trials) / stop condition:
 - Acceptance criterion / stability constraint:

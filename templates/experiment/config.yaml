@@ -9,13 +9,13 @@ data:
   id_column: id
 
 cv:
-  method: stratified_kfold
+  method: TBD  # Choose for this task: kfold, stratified, group, time, etc.
   n_splits: 5
   folds_csv: TBD
 
 metric:
   name: metric_name
-  direction: maximize
+  direction: TBD  # maximize or minimize, from the official metric
 
 model:
   name: sklearn_baseline

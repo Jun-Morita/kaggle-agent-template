@@ -56,6 +56,10 @@ def validate_submission(
         return errors
 
     id_columns = id_columns or [sample_columns[0]]
+    missing_sample_ids = [column for column in id_columns if column not in sample_columns]
+    if missing_sample_ids:
+        errors.append(f"id_columns not found in sample: {', '.join(missing_sample_ids)}")
+        return errors
     try:
         require_columns(id_columns, submission_columns, "id_columns")
     except ValueError as exc:
@@ -73,6 +77,11 @@ def validate_submission(
     duplicate_count = int(submission.duplicated(subset=id_columns).sum())
     if duplicate_count:
         errors.append(f"duplicated id rows: {duplicate_count}")
+
+    expected_keys = pd.MultiIndex.from_frame(sample[id_columns])
+    actual_keys = pd.MultiIndex.from_frame(submission[id_columns])
+    if not actual_keys.isin(expected_keys).all() or not expected_keys.isin(actual_keys).all():
+        errors.append("id values differ from sample submission")
 
     if check_id_order and len(submission) == len(sample):
         expected_ids = sample[id_columns].astype("string").reset_index(drop=True)
@@ -131,7 +140,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-value", type=float, default=None)
     parser.add_argument("--require-numeric", action="store_true")
     parser.add_argument("--allowed-values", nargs="+", help="Exact allowed CSV label tokens")
-    parser.add_argument("--no-check-id-order", action="store_true")
+    parser.add_argument(
+        "--no-check-id-order",
+        action="store_true",
+        help="Allow reordered IDs; still check ID values",
+    )
     return parser.parse_args()
 
 

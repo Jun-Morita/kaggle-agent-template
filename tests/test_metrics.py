@@ -113,3 +113,39 @@ def test_log_metrics_reject_invalid_inputs(metric, targets, predictions) -> None
 def test_log_rmse_requires_positive_values(targets, predictions) -> None:
     with pytest.raises(ValueError):
         log_rmse(targets, predictions)
+
+
+@pytest.mark.parametrize("metric", [rmse, mae, binary_log_loss])
+@pytest.mark.parametrize(
+    ("targets", "predictions"),
+    [
+        ([0, 1], [[0.2], [0.8]]),
+        ([0, 1], [0.2]),
+        ([], []),
+        ([0, float("nan")], [0.2, 0.8]),
+        ([0, 1], [0.2, float("inf")]),
+    ],
+)
+def test_metrics_reject_broadcasting_empty_and_nonfinite_values(metric, targets, predictions):
+    with pytest.raises(ValueError):
+        metric(targets, predictions)
+
+
+@pytest.mark.parametrize(
+    ("targets", "predictions", "eps"),
+    [
+        ([0, 2], [0.2, 0.8], 1e-15),
+        ([0, 1], [-0.1, 0.8], 1e-15),
+        ([0, 1], [0.2, 1.1], 1e-15),
+        ([0, 1], [0.2, 0.8], 0),
+        ([0, 1], [0.2, 0.8], 0.5),
+    ],
+)
+def test_binary_log_loss_rejects_invalid_labels_probabilities_and_eps(targets, predictions, eps):
+    with pytest.raises(ValueError):
+        binary_log_loss(targets, predictions, eps=eps)
+
+
+def test_binary_log_loss_handles_valid_zero_and_one_probabilities() -> None:
+    assert math.isfinite(binary_log_loss([0, 1], [1, 0]))
+    assert binary_log_loss([0, 1], [0, 1]) < 1e-12

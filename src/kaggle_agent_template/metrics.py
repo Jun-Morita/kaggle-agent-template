@@ -4,6 +4,15 @@ import numpy as np
 from sklearn.metrics import accuracy_score, roc_auc_score
 
 
+def _paired_values(y_true: np.ndarray, y_pred: np.ndarray):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    if y_true.ndim == 0 or y_true.shape != y_pred.shape or y_true.size == 0:
+        raise ValueError("Targets and predictions must be nonempty arrays with matching shapes")
+    if not np.isfinite(y_true).all() or not np.isfinite(y_pred).all():
+        raise ValueError("Targets and predictions must be finite")
+    return y_true, y_pred
+
+
 def accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     """Fraction of correct labels (not probabilities); higher is better."""
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
@@ -50,20 +59,23 @@ def binary_roc_auc(y_true: np.ndarray, y_pred: np.ndarray) -> float:
 
 
 def rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
-    y_true = np.asarray(y_true, dtype=float)
-    y_pred = np.asarray(y_pred, dtype=float)
+    y_true, y_pred = _paired_values(y_true, y_pred)
     return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
 
 
 def mae(y_true: np.ndarray, y_pred: np.ndarray) -> float:
-    y_true = np.asarray(y_true, dtype=float)
-    y_pred = np.asarray(y_pred, dtype=float)
+    y_true, y_pred = _paired_values(y_true, y_pred)
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
 def binary_log_loss(y_true: np.ndarray, y_pred: np.ndarray, eps: float = 1e-15) -> float:
-    y_true = np.asarray(y_true, dtype=float)
-    y_pred = np.asarray(y_pred, dtype=float)
+    y_true, y_pred = _paired_values(y_true, y_pred)
+    if y_true.ndim != 1 or not np.isin(y_true, [0, 1]).all():
+        raise ValueError("Binary log loss requires one-dimensional targets encoded as 0 and 1")
+    if not 0 < eps < 0.5:
+        raise ValueError("eps must be between 0 and 0.5")
+    if np.any((y_pred < 0) | (y_pred > 1)):
+        raise ValueError("Binary log loss requires probabilities between 0 and 1")
     y_pred = np.clip(y_pred, eps, 1.0 - eps)
     loss = -(y_true * np.log(y_pred) + (1.0 - y_true) * np.log(1.0 - y_pred))
     return float(np.mean(loss))

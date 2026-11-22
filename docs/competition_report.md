@@ -7,6 +7,7 @@
 - Data / EDA: target, missingness, duplicates, shift, useful figures:
 - Validation choice / leakage risks / reasons for changes:
 - Current anchor experiment / config / why:
+- Main error / next decision / remaining budget (reserve for final reproduction):
 - Worked / did not work / evidence links:
 
 ## Local / Production Evaluation
@@ -17,7 +18,7 @@
 
 ## Next Experiments
 
-候補は期待効果・根拠・コストで少数に絞る。Trackは`solid`（根拠あり）/ `exploratory`（探索）。
+候補は期待効果・根拠・コストで少数に絞り、それぞれ最小の比較で何を判断するかを書く。Trackは`solid`（根拠あり）/ `exploratory`（探索）。
 
 | Priority | Track | Idea | Evidence / transfer conditions | Expected value | Cost | Main risk |
 |---|---|---|---|---|---|---|
