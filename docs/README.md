@@ -4,6 +4,8 @@
 
 | 場面 | 文書 |
 |---|---|
+| 実験の実行・再開・記録先を確認する | [experiment_workflow.md](experiment_workflow.md) |
+| Claude Codeのモデル・コストを調整する | [claude_code.md](claude_code.md) |
 | 全体像・方針・候補を整理する | [competition_report.md](competition_report.md) |
 | 課題に合う評価・提出を選ぶ | [task_workflows.md](task_workflows.md) |
 | 表形式データのbaselineを作る | [tabular_workflow.md](tabular_workflow.md) |

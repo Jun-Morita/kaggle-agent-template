@@ -42,7 +42,7 @@ uv run --env-file .env kaggle competitions list
 
 ### 3. エージェントに最初の作業を頼む
 
-リポジトリのルートで `claude` または `codex` を起動し、次を渡します。Codexは[AGENTS.md](AGENTS.md)から共通ルールの[CLAUDE.md](CLAUDE.md)を読みます。
+リポジトリのルートで `claude` または `codex` を起動し、次を渡します。Codexを使う場合も、最初に[CLAUDE.md](CLAUDE.md)を読むよう明示してください。
 
 ```text
 CLAUDE.md に従って、このコンペの準備をしてください。
@@ -56,7 +56,7 @@ Kaggle なら同梱の nvidia-kaggle-skill を使い、認証は .env から読�
 ### 既存リポジトリに導入する場合
 
 既存の変更を commit してから、テンプレートを別ディレクトリへ clone し、エージェントに統合を依頼します。
-既存のコード・データ・README・LICENSE を保持し、`AGENTS.md`、`CLAUDE.md`、`pyproject.toml`、`.gitignore` は既存設定とマージします。
+既存のコード・データ・README・LICENSE を保持し、`CLAUDE.md`、`pyproject.toml`、`.gitignore` は既存設定とマージします。
 `.git` や `.venv` はコピーせず、導入後に `uv sync` とテストを実行してください。
 
 ## 実験を進める
@@ -138,7 +138,6 @@ CV と LB がずれたら、[validation checklist](docs/validation_checklist.md)
 | 保存先 | 内容 |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | エージェントの作業ルール |
-| [AGENTS.md](AGENTS.md) | Codexから共通ルール・同梱skillを読む入口 |
 | [competition/overview.md](competition/overview.md) | コンペ仕様・評価指標・ルール |
 | [data/](data/README.md) | 公式データ・加工データ（データ本体は Git 管理外） |
 | [workspace/](workspace/README.md) | 実験コード・config・`SESSION_NOTES.md`、固定した fold |
@@ -154,7 +153,7 @@ CV と LB がずれたら、[validation checklist](docs/validation_checklist.md)
 
 NVIDIA の [nvidia-kaggle-skill](https://github.com/NVIDIA/nvidia-kaggle) を `.claude/skills/` に同梱しています。
 Claude Code から追加インストールなしで、概要・ルールの取得、公開 notebook・discussion・writeup の調査、kernel の再現・提出、dataset のアップロードに使えます。
-Codexは `AGENTS.md` の指示に従って同じskillを明示的に読みます。skill一覧への自動登録は行いません。
+Codexでは必要なskillの `SKILL.md` を明示的に読むよう依頼します。skill一覧への自動登録は行いません。
 Kaggle 以外のコンペには使いません。
 
 調査結果は `competition/overview.md` や `references/knowledge/` に要約します。
@@ -162,6 +161,10 @@ kernel 提出の操作履歴 `data/submissions.jsonl` と、CV / LB をまとめ
 同梱版の revision と更新手順は [skill の管理情報](.claude/skills/README.md) を参照してください。
 
 [kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md)は[Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/)を入口に、原記事・スライド・論文・コードを確認して実験候補を絞ります。読めなかった資料は未確認とし、追加依存は不要です。依頼例：「kaggle-knowledge-researchを使い、現在の課題に近い解法から、出典と適用条件付きで実験候補を3件以内に絞ってください。」
+
+## Claude Codeのコストを抑える
+
+常設指示を短くし、定型的な検索・既存ログの要約用にHaikuの`quick-reader`を用意しています。簡単な作業は`/model`で手動切替も可能です。使い方と費用の確認は[モデル・コンテキストの説明](docs/claude_code.md)を参照してください。
 
 ## Claude CodeとCodexを併用する
 

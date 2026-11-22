@@ -23,6 +23,8 @@ kaggle.json
 .agents/
 .codex/
 .claude/*
+!.claude/agents/
+!.claude/agents/*.md
 !.claude/skills/
 !.claude/skills/**
 .claude/skills/**/__pycache__/
