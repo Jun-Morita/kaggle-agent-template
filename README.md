@@ -1,12 +1,20 @@
 # kaggle-agent-template
 
-Claude Code / Codex で Kaggle などのデータ分析コンペを進めるための、軽量テンプレートです。
-データと誤りから仮説を作り、固定した評価条件で比較し、改善の根拠と再現できる提出物を残します。
-学習済みモデルやコンペ固有の学習コードは含みません。
-まずはコンペ仕様・実験メモ・提出ログを使い、全体レポートや日報は整理・引き継ぎが必要なときに追加します。
+Claude Code や Codex と一緒に、Kaggle などのデータ分析コンペを進めるための軽量テンプレートです。
 
-基本は **仕様・評価を固める → 最小baseline → 根拠のある実験 → 提出を再現・検証** です。各実験で「何が分かり、次の判断がどう変わったか」を残し、最終再現・検査の予算を確保します。
-Kaggle の調査用に NVIDIA の skill、実験用に config・seed・実行情報の記録、提出用に CSV 検証と CV / LB の可視化を用意しています。
+エージェントは速く大量に実験できますが、評価がずれていたり記録が残っていなかったりすると、その速さは成果につながりません。
+このテンプレートは、次の流れを崩さないための最小限のルールと道具をまとめたものです。
+
+**仕様と評価を固める → 最小のbaselineを作る → 根拠のある実験を重ねる → 提出を再現・検証する**
+
+含まれるもの:
+
+- エージェント共通の作業ルール（[AGENTS.md](AGENTS.md)）と、必要なときだけ読む手順書（[docs/](docs/README.md)）
+- 実験のひな形（config・seed・実行情報の記録）と実験メモ
+- 提出ファイルの検証、提出の記録、CV / LB の可視化
+- Kaggle の調査・操作用 skill
+
+学習済みモデルやコンペ固有の学習コードは含みません。
 
 ## はじめる
 
@@ -14,7 +22,7 @@ Git、[uv](https://docs.astral.sh/uv/getting-started/installation/)、Claude Cod
 
 ### 1. リポジトリと環境を準備する
 
-GitHub の **Use this template** でコンペ用リポジトリを作成して clone するか、次を実行します。
+GitHub の **Use this template** でコンペ用リポジトリを作って clone するか、次を実行します。
 `<competition-name>` は自分のコンペ名に置き換えてください。
 
 ```bash
@@ -24,13 +32,13 @@ uv sync
 uv run pytest
 ```
 
-直接 clone した場合は、`git remote set-url origin <your-repository-url>` で保存先を自分のリポジトリへ変更します。
-`uv sync` が仮想環境と依存関係を準備するので、以後の Python コマンドは `uv run ...` で実行します。
+直接 clone した場合は、`git remote set-url origin <your-repository-url>` で保存先を自分のリポジトリに変更します。
+`uv sync` が仮想環境と依存関係を用意するので、以後の Python コマンドは `uv run ...` で実行します。
 
 ### 2. Kaggle 認証を設定する
 
 Kaggle の[API設定](https://www.kaggle.com/settings/api)でトークンを発行します。
-初回だけ次を実行し、作成した `.env` の `KAGGLE_API_TOKEN` を実際の値に書き換えます。
+初回だけ次を実行し、作成された `.env` の `KAGGLE_API_TOKEN` を実際の値に書き換えます。
 
 ```bash
 cp .env.example .env
@@ -38,14 +46,15 @@ uv run --env-file .env kaggle competitions list
 ```
 
 `.env` は Git 管理外です。トークンをログや commit に含めないでください。
-データ取得前に、Kaggle のコンペページで参加・ルールへの同意を済ませます。Kaggle 以外ではこの手順は不要です。
+データを取得する前に、Kaggle のコンペページで参加とルールへの同意を済ませます。Kaggle 以外のコンペでは、この手順は不要です。
 
 ### 3. エージェントに最初の作業を頼む
 
-リポジトリのルートで `claude` または `codex` を起動し、次を渡します。Codexを使う場合も、最初に[CLAUDE.md](CLAUDE.md)を読むよう明示してください。
+リポジトリのルートで `claude` または `codex` を起動し、次を渡します。
+作業ルールはどちらのエージェントも自動で読み込むので、依頼文で指定する必要はありません。
 
 ```text
-CLAUDE.md に従って、このコンペの準備をしてください。
+このコンペの準備をしてください。
 コンペURL: <competition-url>
 公式情報を確認して competition/overview.md を埋めてください。
 Kaggle なら同梱の nvidia-kaggle-skill を使い、認証は .env から読み込んでください。
@@ -56,7 +65,7 @@ Kaggle なら同梱の nvidia-kaggle-skill を使い、認証は .env から読�
 ### 既存リポジトリに導入する場合
 
 既存の変更を commit してから、テンプレートを別ディレクトリへ clone し、エージェントに統合を依頼します。
-既存のコード・データ・README・LICENSE を保持し、`CLAUDE.md`、`pyproject.toml`、`.gitignore` は既存設定とマージします。
+既存のコード・データ・README・LICENSE は残し、`AGENTS.md`、`CLAUDE.md`、`pyproject.toml`、`.gitignore` は既存の設定とマージします。
 `.git` や `.venv` はコピーせず、導入後に `uv sync` とテストを実行してください。
 
 ## 実験を進める
@@ -138,7 +147,7 @@ CV と LB がずれたら、[validation checklist](docs/validation_checklist.md)
 
 | 保存先 | 内容 |
 |---|---|
-| [CLAUDE.md](CLAUDE.md) | エージェントの作業ルール |
+| [AGENTS.md](AGENTS.md) | エージェント共通の作業ルール（[CLAUDE.md](CLAUDE.md) はこれを読み込み、Claude Code 固有の指示だけを足す） |
 | [competition/overview.md](competition/overview.md) | コンペ仕様・評価指標・ルール |
 | [data/](data/README.md) | 公式データ・加工データ（データ本体は Git 管理外） |
 | [workspace/](workspace/README.md) | 実験コード・config・`SESSION_NOTES.md`、固定した fold |
@@ -150,32 +159,53 @@ CV と LB がずれたら、[validation checklist](docs/validation_checklist.md)
 
 生の取得物は `references/raw/`、実験の生成物は `results/` に置き、Git に入れません。
 
-## 同梱の Kaggle skills
+## 同梱の skill
 
-NVIDIA の [nvidia-kaggle-skill](https://github.com/NVIDIA/nvidia-kaggle) を `.claude/skills/` に同梱しています。
-Claude Code から追加インストールなしで、概要・ルールの取得、公開 notebook・discussion・writeup の調査、kernel の再現・提出、dataset のアップロードに使えます。
-Codexでは必要なskillの `SKILL.md` を明示的に読むよう依頼します。skill一覧への自動登録は行いません。
-Kaggle 以外のコンペには使いません。
+skill の本体は `.claude/skills/` にあり、追加インストールなしで使えます。Claude Code はここから、Codex は同じ場所を指す `.agents/skills` から自動で認識します。
+
+| skill | 用途 |
+|---|---|
+| [nvidia-kaggle-skill](.claude/skills/nvidia-kaggle-skill/SKILL.md) | コンペ概要・ルールの取得、公開 notebook・discussion・writeup の調査、kernel の再現・提出、dataset のアップロード。NVIDIA の [nvidia-kaggle](https://github.com/NVIDIA/nvidia-kaggle) を同梱したもので、Kaggle 以外のコンペには使いません |
+| [kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md) | [Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/) を入口に、元の記事・スライド・論文・コードを確認して実験候補を絞る。読めなかった資料は未確認として扱います |
+| [pdf](.claude/skills/pdf/SKILL.md) | PDF の抽出・画像化・OCR（Anthropic 製）。処理用ライブラリや OCR ツールは必要なときだけ追加します |
+
+依頼例：「kaggle-knowledge-research を使い、現在の課題に近い解法から、出典と適用条件付きで実験候補を3件以内に絞ってください。」
 
 調査結果は `competition/overview.md` や `references/knowledge/` に要約します。
 kernel 提出の操作履歴 `data/submissions.jsonl` と、CV / LB をまとめる `submit/submissions.csv` は役割が異なります。
 同梱版の revision と更新手順は [skill の管理情報](.claude/skills/README.md) を参照してください。
 
-[kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md)は[Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/)を入口に、原記事・スライド・論文・コードを確認して実験候補を絞ります。読めなかった資料は未確認とし、追加依存は不要です。依頼例：「kaggle-knowledge-researchを使い、現在の課題に近い解法から、出典と適用条件付きで実験候補を3件以内に絞ってください。」
+## Claude Code と Codex で使う
 
-PDFの抽出・画像化・OCRが必要な場合は、同梱の[Anthropic PDF skill](.claude/skills/pdf/SKILL.md)を使います。処理用ライブラリやOCRツールは必要時だけ追加します。
+どちらのエージェントでも、同じルール・同じ skill・同じ記録先で作業できます。
 
-## Claude Codeのコストを抑える
+| | Claude Code | Codex |
+|---|---|---|
+| 作業ルール | `CLAUDE.md`（`AGENTS.md` を読み込む） | `AGENTS.md` |
+| skill | `.claude/skills/` | `.agents/skills`（`.claude/skills` への symlink） |
+| 定型作業の委譲 | Haiku の `quick-reader` | なし（必要なら各自で追加） |
 
-常設指示を短くし、定型的な検索・既存ログの要約用にHaikuの`quick-reader`を用意しています。簡単な作業は`/model`で手動切替も可能です。使い方と費用の確認は[モデル・コンテキストの説明](docs/claude_code.md)を参照してください。
+symlink を扱えない環境（設定によっては Windows）では、Codex に必要な skill の `SKILL.md` を読むよう依頼してください。
 
-## Claude CodeとCodexを併用する
+### モデルと推論量を選ぶ
 
-異なるモデルから独立した実験案や反証を得て、アプローチの幅を広げます。依頼例と比較方法は[別モデルを使う手順](docs/experiment_workflow.md#別モデルで選択肢を増やす必要時のみ)を参照してください。両方を別ターミナルで起動する場合も、実験メモと提出ログは共通ルールで記録します。
-編集対象・実験名・出力先を分け、同じコードを並行変更する場合はgit worktree等で作業場所を分けます。
+モデルの世代交代は速いため、このテンプレートは特定のモデル名に依存しません。目安は次のとおりです。
 
-Claude CodeからCodexへレビューや作業を依頼したい場合は、任意で[OpenAIのcodex-plugin-cc](https://github.com/openai/codex-plugin-cc)を使えます。別々に起動するだけなら不要です。利用にはNode.js 18.18以降とCodexの認証が必要です。
-Claude Code内で次を実行します（テンプレートにはpluginを同梱・自動導入しません）。
+- 実験設計・評価方法・リークの監査・採否など、判断の重い作業には上位のモデルを使う。
+- ファイル検索や既存ログの要約のような定型作業は、軽いモデルに任せる。Claude Code では `quick-reader` に委譲できます。
+- 作業の重さに合わせて推論量（Claude Code は `/effort`）を上げ下げする。上げるほど時間と利用量も増えます。
+
+Claude Code での設定方法と費用の確認は[モデル・コンテキストの説明](docs/claude_code.md)を参照してください。
+
+### 2つを併用する
+
+実験が停滞したときや大きな方針を変える前に、もう一方のモデルから独立した実験案や反証をもらうと、アプローチの幅が広がります。
+採否はモデル同士の合意ではなく、同じ評価条件での実測で決めます。依頼例と比較方法は[別モデルを使う手順](docs/experiment_workflow.md#別モデルで選択肢を増やす必要時のみ)にあります。
+
+並行して作業させる場合は、編集対象・実験名・出力先を分けます。同じコードを同時に変更するなら、git worktree などで作業場所を分けてください。
+
+Claude Code の中から Codex にレビューや作業を頼みたい場合は、[OpenAI の codex-plugin-cc](https://github.com/openai/codex-plugin-cc) を使えます（任意。別々に起動するだけなら不要）。
+Node.js 18.18 以降と Codex の認証が必要で、テンプレートには同梱していません。Claude Code 内で次を実行します。
 
 ```text
 /plugin marketplace add openai/codex-plugin-cc
@@ -184,7 +214,7 @@ Claude Code内で次を実行します（テンプレートにはpluginを同梱
 /codex:setup
 ```
 
-初回は `/codex:review` で読み取り専用レビューを試せます。レビューにもCodexの利用枠を使います。導入手順・要件の詳細は[公式README](https://github.com/openai/codex-plugin-cc/blob/main/README.md)を参照してください。
+最初は `/codex:review` で読み取り専用のレビューを試せます。レビューにも Codex の利用枠を使います。詳細は[公式README](https://github.com/openai/codex-plugin-cc/blob/main/README.md)を参照してください。
 
 ## 開発時の確認
 

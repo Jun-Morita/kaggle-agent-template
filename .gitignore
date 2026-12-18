@@ -20,7 +20,8 @@ __pycache__/
 kaggle.json
 
 # Local AI agent state
-.agents/
+.agents/*
+!.agents/skills
 .codex/
 .claude/*
 !.claude/agents/

@@ -1,6 +1,6 @@
 # Project Skills
 
-Project-local skills (Claude Code discovers them; Codex can read the relevant `SKILL.md` when explicitly requested):
+Project-local skills. Claude Code discovers them here; Codex discovers the same files through the `.agents/skills` symlink to this directory:
 
 | Skill | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ The research skill is maintained in this template, uses existing browsing tools,
 
 Use this skill for Kaggle competitions. Claude Code discovers it from the project automatically; no user-level plugin installation is required. Do not use it for non-Kaggle competitions.
 
-For Codex, explicitly request reading this skill's `SKILL.md`. The files stay in one location; no duplicate skill copy or user-level installation is required. Automatic discovery in Codex's skill picker is not configured by this template.
+Codex scans `.agents/skills` and follows symlinks, so the files stay in one location with no duplicate copy or user-level installation. If the checkout does not preserve symlinks (e.g. Windows without symlink support), ask Codex to read the relevant `SKILL.md` explicitly.
 
 Keep secrets in the root `.env`, never in this directory. Before updating, review the upstream diff and replace the whole skill directory so `SKILL.md`, workflow files, and `scripts/` stay in sync. Preserve the upstream license and update the revision above.
 

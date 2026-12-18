@@ -65,3 +65,11 @@ def test_evals_cover_triggering_and_non_triggering_queries() -> None:
     assert len(ids) == len(set(ids))
     assert any(case["expected_skill"] == SKILL_DIR.name for case in evals)
     assert any(case["expected_skill"] is None for case in evals)
+
+
+def test_instructions_and_skills_are_shared_across_agents() -> None:
+    claude_md = Path("CLAUDE.md").read_text(encoding="utf-8")
+
+    assert Path("AGENTS.md").is_file()
+    assert claude_md.splitlines()[0] == "@AGENTS.md"
+    assert (Path(".agents/skills") / SKILL_DIR.name / "SKILL.md").is_file()
