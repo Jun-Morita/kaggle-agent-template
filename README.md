@@ -166,7 +166,7 @@ skill の本体は `.claude/skills/` にあり、追加インストールなし�
 | skill | 用途 |
 |---|---|
 | [nvidia-kaggle-skill](.claude/skills/nvidia-kaggle-skill/SKILL.md) | コンペ概要・ルールの取得、公開 notebook・discussion・writeup の調査、kernel の再現・提出、dataset のアップロード。NVIDIA の [nvidia-kaggle](https://github.com/NVIDIA/nvidia-kaggle) を同梱したもので、Kaggle 以外のコンペには使いません |
-| [kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md) | [Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/) を入口に、元の記事・スライド・論文・コードを確認して実験候補を絞る。読めなかった資料は未確認として扱います |
+| [kaggle-knowledge-research](.claude/skills/kaggle-knowledge-research/SKILL.md) | [Everyday Kaggle News](https://upura.github.io/everyday-kaggle-news/) の原資料や公式モデルカードを調べ、コンペの条件に合う実験候補を絞る |
 | [pdf](.claude/skills/pdf/SKILL.md) | PDF の抽出・画像化・OCR（Anthropic 製）。処理用ライブラリや OCR ツールは必要なときだけ追加します |
 
 依頼例：「kaggle-knowledge-research を使い、現在の課題に近い解法から、出典と適用条件付きで実験候補を3件以内に絞ってください。」
@@ -189,13 +189,15 @@ symlink を扱えない環境（設定によっては Windows）では、Codex �
 
 ### モデルと推論量を選ぶ
 
-モデルの世代交代は速いため、このテンプレートは特定のモデル名に依存しません。目安は次のとおりです。
+まずは標準設定で始め、作業に応じて選びます。下表は2026-12-18時点の例です。契約や接続先で選択肢が変わるため、両CLIとも `/model` で確認してください。
 
-- 実験設計・評価方法・リークの監査・採否など、判断の重い作業には上位のモデルを使う。
-- ファイル検索や既存ログの要約のような定型作業は、軽いモデルに任せる。Claude Code では `quick-reader` に委譲できます。
-- 作業の重さに合わせて推論量（Claude Code は `/effort`）を上げ下げする。上げるほど時間と利用量も増えます。
+| 作業 | [Claude Code](https://code.claude.com/docs/en/model-config) | [Codex CLI](https://learn.chatgpt.com/docs/models) |
+|---|---|---|
+| baseline の実装・テスト | Sonnet 5.5 | GPT-6.2 Sol |
+| 分割の設計・リーク監査・採否 | Opus 5.5 / Fable 5.2 | GPT-6.3 Astra |
+| ログからの事実抽出 | Haiku 5.5（`quick-reader`） | GPT-6.1 Terra |
 
-Claude Code での設定方法と費用の確認は[モデル・コンテキストの説明](docs/claude_code.md)を参照してください。
+推論量は Claude Code の `/effort`、Codex CLI の `/model` で調整できます。複数の実験をまたぐ監査では、まず比較対象と判断基準を明示し、必要なら推論量を上げます。[Claude Code の設定と費用](docs/claude_code.md)
 
 ### 2つを併用する
 
