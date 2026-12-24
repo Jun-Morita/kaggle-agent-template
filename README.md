@@ -18,40 +18,39 @@ Claude Code や Codex と一緒に、Kaggle などのデータ分析コンペを
 
 ## はじめる
 
-Git、[uv](https://docs.astral.sh/uv/getting-started/installation/)、Claude Code または Codex を用意します。Python は 3.12 を使います。
+### 1. エージェントに準備を頼む
 
-### 1. リポジトリと環境を準備する
+Git と [uv](https://docs.astral.sh/uv/getting-started/installation/) を用意し、空のコンペ用フォルダで Codex または Claude Code を起動して、次をそのまま渡します。
 
-GitHub の **Use this template** でコンペ用リポジトリを作って clone するか、次を実行します。
-`<competition-name>` は自分のコンペ名に置き換えてください。
-
-```bash
-git clone https://github.com/Jun-Morita/kaggle-agent-template.git <competition-name>
-cd <competition-name>
-uv sync
-uv run pytest
+```text
+https://github.com/Jun-Morita/kaggle-agent-template を参照して、
+今のフォルダにコンペ用の環境を作ってください。
+デフォルトブランチの最新コミットから、隠しファイルとシンボリックリンクを含む
+追跡ファイルをそのまま取り込み、既存ファイルは上書きしないでください。
+元の Git 履歴や remote は引き継がず、未管理なら git init してください。
+AGENTS.md を読み、uv sync --locked と uv run pytest を実行して、
+参照したコミット SHA とテスト結果を教えてください。
 ```
 
-直接 clone した場合は、`git remote set-url origin <your-repository-url>` で保存先を自分のリポジトリに変更します。
-`uv sync` が仮想環境と依存関係を用意するので、以後の Python コマンドは `uv run ...` で実行します。
+**既存リポジトリの場合**は、こちらを渡します。
+
+```text
+https://github.com/Jun-Morita/kaggle-agent-template を参照して、
+不足している手順書・実験ひな形・skill を取り込んでください。
+既存のコード・データ・README・LICENSE・作業中の変更を残し、
+エージェントの指示や依存関係、.gitignore は必要な差分だけ統合してください。
+既存の手順でテストし、参照したコミット SHA と変更点、結果を教えてください。
+```
 
 ### 2. Kaggle 認証を設定する
 
-Kaggle の[API設定](https://www.kaggle.com/settings/api)でトークンを発行します。
-初回だけ次を実行し、作成された `.env` の `KAGGLE_API_TOKEN` を実際の値に書き換えます。
+Kaggle 以外ではこの手順を省けます。[API設定](https://www.kaggle.com/settings/api)でトークンを発行し、`.env.example` を参考に `.env` の `KAGGLE_API_TOKEN` を自分で設定します。トークンはチャットやログ、commit に含めないでください。
 
-```bash
-cp .env.example .env
-uv run --env-file .env kaggle competitions list
-```
+`uv run --env-file .env kaggle competitions list` で認証を確認し、データ取得前にコンペページで参加とルールへの同意を済ませます。
 
-`.env` は Git 管理外です。トークンをログや commit に含めないでください。
-データを取得する前に、Kaggle のコンペページで参加とルールへの同意を済ませます。Kaggle 以外のコンペでは、この手順は不要です。
+### 3. コンペの仕様を整理する
 
-### 3. エージェントに最初の作業を頼む
-
-リポジトリのルートで `claude` または `codex` を起動し、次を渡します。
-作業ルールはどちらのエージェントも自動で読み込むので、依頼文で指定する必要はありません。
+導入した作業ルールと skill を読み込むため、コンペ用フォルダで新しいセッションを始め、次を渡します。
 
 ```text
 このコンペの準備をしてください。
@@ -61,12 +60,6 @@ Kaggle なら同梱の nvidia-kaggle-skill を使い、認証は .env から読�
 評価指標、提出形式、validation、外部データ等のルールを整理し、
 取得できない情報だけ質問してください。
 ```
-
-### 既存リポジトリに導入する場合
-
-既存の変更を commit してから、テンプレートを別ディレクトリへ clone し、エージェントに統合を依頼します。
-既存のコード・データ・README・LICENSE は残し、`AGENTS.md`、`CLAUDE.md`、`pyproject.toml`、`.gitignore` は既存の設定とマージします。
-`.git` や `.venv` はコピーせず、導入後に `uv sync` とテストを実行してください。
 
 ## 実験を進める
 
@@ -189,15 +182,9 @@ symlink を扱えない環境（設定によっては Windows）では、Codex �
 
 ### モデルと推論量を選ぶ
 
-まずは標準設定で始め、作業に応じて選びます。下表は2026-12-18時点の例です。契約や接続先で選択肢が変わるため、両CLIとも `/model` で確認してください。
-
-| 作業 | [Claude Code](https://code.claude.com/docs/en/model-config) | [Codex CLI](https://learn.chatgpt.com/docs/models) |
-|---|---|---|
-| baseline の実装・テスト | Sonnet 5.5 | GPT-6.2 Sol |
-| 分割の設計・リーク監査・採否 | Opus 5.5 / Fable 5.2 | GPT-6.3 Astra |
-| ログからの事実抽出 | Haiku 5.5（`quick-reader`） | GPT-6.1 Terra |
-
-推論量は Claude Code の `/effort`、Codex CLI の `/model` で調整できます。複数の実験をまたぐ監査では、まず比較対象と判断基準を明示し、必要なら推論量を上げます。[Claude Code の設定と費用](docs/claude_code.md)
+[Claude Code](https://code.claude.com/docs/en/model-config) と [Codex](https://learn.chatgpt.com/docs/models) の `/model` で利用できるモデルを確認します。
+まずは標準設定で baseline を作り、分割の設計やリーク監査で判断が難しいときは、比較条件を明示して推論量を上げます。
+短いログの整理には軽量モデルを使えます。[Claude Code の設定と費用](docs/claude_code.md)
 
 ### 2つを併用する
 
