@@ -30,33 +30,19 @@ Do not use it for unrelated ML training, generic notebook editing, general data 
 
 ## Prerequisites
 
-- Run bundled Python scripts from this skill directory. Run direct Kaggle CLI commands from the project root as `uv run --env-file .env kaggle ...`.
-- Install only the runtime packages needed for the requested workflow.
-- Set `KAGGLE_API_TOKEN` before API, CLI, kernel, discussion, dataset, or submission workflows.
+- Run from the project root after `uv sync --locked`. Keep `KAGGLE_API_TOKEN` in the root `.env`.
 - Confirm local disk space before downloading competition data, kernel inputs, or extracted archives.
 - Require explicit user confirmation before sensitive, externally visible actions: competition submissions (each can consume a daily slot), dataset uploads, and creating a public dataset. Treat `KAGGLE_API_TOKEN` as a secret — never print, log, or echo it.
 
-## Runtime Dependencies
-
-This project declares the skill dependencies in `pyproject.toml`. Run `uv sync` once after cloning, then execute scripts with `uv run python`. Do not install packages again for each workflow.
-
-If an import is missing, run this from the project root:
-
-```bash
-uv sync
-```
-
-For API/CLI tasks, verify credentials before calling Kaggle:
-
-```bash
-: "${KAGGLE_API_TOKEN:?ERROR: KAGGLE_API_TOKEN environment variable is not set}"
-```
-
 ## Workflows
 
-Use this workflow catalog to choose the right path. Run the direct script commands for quick tasks. For workflows that point to another markdown file, read that file only when the request needs that workflow.
+Read only the linked workflow needed for the task. In those examples, replace `python ./scripts/` with `uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/` and `kaggle` with `uv run --env-file .env kaggle`. For local-only operations, omit `--env-file .env`.
 
-Prefer the runtime's `run_script` helper when it exists, for example `run_script("scripts/fetch_competition_info.py", args=["titanic"])`. Otherwise run `uv run python ./scripts/<script>.py ...` from this skill directory. Apply the same `uv run` prefix to commands in the referenced workflow markdown files.
+Before API or CLI calls, check token presence without printing it. This does not verify account access.
+
+```bash
+uv run --env-file .env python -c 'import os, sys; sys.exit(0 if os.getenv("KAGGLE_API_TOKEN", "").strip() else "Missing KAGGLE_API_TOKEN")'
+```
 
 ### Competition Details
 
@@ -65,16 +51,18 @@ Use this when the user asks to retrieve or summarize a Kaggle competition overvi
 Fetch overview:
 
 ```bash
-uv run python ./scripts/fetch_competition_info.py <competition-slug-or-url>
+uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/fetch_competition_info.py <competition-slug-or-url>
 ```
 
 Fetch dataset description:
 
 ```bash
-uv run python ./scripts/fetch_dataset_info.py <competition-slug-or-url>
+uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/fetch_dataset_info.py <competition-slug-or-url>
 ```
 
-The scripts accept a bare competition slug or `https://www.kaggle.com/competitions/<slug>` URL and extract the slug automatically. Convert output to markdown when the user asks for saved documentation, using `{slug}_competition_overview.md` and `{slug}_dataset_description.md` in the current working directory.
+Both scripts accept a slug or competition URL. Check the official Rules page separately. The overview script only retrieves Description and Evaluation.
+
+When saving, update the relevant sections of `competition/overview.md` with the official sources and dataset details. Preserve existing notes and distinguish proposed validation from official requirements. Create separate files only on explicit request.
 
 ### Research Brief
 
@@ -96,10 +84,10 @@ Use this when the user asks to fetch one writeup, fetch top-k writeups, discover
 Use this when the user asks for Kaggle competition discussions, community insights, questions, tips, or a specific discussion thread.
 
 ```bash
-uv run python ./scripts/discussion_ingest.py <competition_id> [--max-pages N] [--sort-by hotness|votes|comments|created|updated] [--page-size N] [--nofetch-comments]
-uv run python ./scripts/discussion_query.py <competition_id> [--search TERM] [--min-votes N] [--author NAME] [--limit N] [--as-json]
-uv run python ./scripts/discussion_read.py <discussion_id> [--competition-id ID]
-uv run python ./scripts/discussion_db_info.py [competition_id]
+uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/discussion_ingest.py <competition_id> [--max-pages N] [--sort-by hotness|votes|comments|created|updated] [--page-size N] [--nofetch-comments]
+uv run python .claude/skills/nvidia-kaggle-skill/scripts/discussion_query.py <competition_id> [--search TERM] [--min-votes N] [--author NAME] [--limit N] [--as-json]
+uv run python .claude/skills/nvidia-kaggle-skill/scripts/discussion_read.py <discussion_id> [--competition-id ID]
+uv run python .claude/skills/nvidia-kaggle-skill/scripts/discussion_db_info.py [competition_id]
 ```
 
 Storage:
@@ -127,7 +115,7 @@ Use this when the user asks to push, poll, or submit a Kaggle kernel to a compet
 Use this when the user wants to create or update a Kaggle dataset from local files.
 
 ```bash
-uv run python ./scripts/upload_dataset.py <path-to-data-folder> [--title "My Dataset"] [--public] [--version-notes "notes"] [--dir-mode zip|tar|skip] [--collaborator user:reader]
+uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/upload_dataset.py <path-to-data-folder> [--title "My Dataset"] [--public] [--version-notes "notes"] [--dir-mode zip|tar|skip] [--collaborator user:reader]
 ```
 
 Defaults:
@@ -156,7 +144,3 @@ Use this table for common failure modes across Kaggle workflows. Workflow files 
 | Kaggle API, SDK, rate-limit, or page-structure failure | Kaggle returned partial data, changed an API/layout, or limited requests. | Preserve the failing command and output, keep retries bounded, and label unavailable evidence. |
 | Disk space or archive extraction failure | Competition data, kernel inputs, models, or extracted archives exceed local capacity or extraction failed. | Stop, report the partial workspace state, and ask before deleting files or retrying. |
 | Submission retry or uncertain submission status | A successful submit can spend a competition submission slot. | Read existing logs and require explicit user intent before rerunning a submission workflow. |
-
-## Runtime Compatibility
-
-This skill works with any agent runtime that follows the Agent Skills convention. Codex uses the repository checkout or plugin installation, Claude Code uses marketplace plugin installation, and Claude Agent SDK can load the same project-scoped plugin settings. Scripts are self-contained under this skill's `scripts/` directory.

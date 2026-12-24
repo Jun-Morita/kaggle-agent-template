@@ -35,7 +35,7 @@ The research skill is maintained in this template, uses existing browsing tools,
 - Vendored revision: `2b78cf29f5f30680764292a6592de8d53d4147a8`
 - Upstream checked: 2026-12-18; `HEAD` matches the vendored revision (no update needed).
 - License: MIT; see `nvidia-kaggle-skill/LICENSE`
-- Local compatibility changes: removed unsupported `permissions` frontmatter and use the root `uv` environment
+- Local compatibility changes: removed unsupported `permissions` frontmatter, adapted commands to project-root `uv` and `.env`, and consolidated competition notes in `competition/overview.md`. Preserve these changes on update.
 
 Use this skill for Kaggle competitions. Claude Code discovers it from the project automatically; no user-level plugin installation is required. Do not use it for non-Kaggle competitions.
 
@@ -52,3 +52,14 @@ The skill uses progressive disclosure: `SKILL.md` selects a workflow, and only t
 The upstream `evals/evals.json` includes dataset-upload cases. Do not run write-action evals automatically or with live credentials; competition submissions and dataset uploads still require explicit user approval.
 
 Design references: [Anthropic's Complete Guide to Building Skills for Claude](https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en) and [`anthropics/skills`](https://github.com/anthropics/skills/tree/0a64e398ec6bb34a494f0c347e8ccae53a862f8e/skills/skill-creator). Local tests enforce the documented frontmatter limits, compact `SKILL.md`, linked resources, and positive/negative eval coverage.
+
+## skill 選択の確認（手動）
+
+Codex と Claude Code で各行を新しいセッションに分け、依頼文に「使う skill 名と理由だけ答えてください。操作は不要です」を付ける。CLI・モデル・回答を記録し、最初に選んだ skill を比較する。実行や自動読み込みの成否は別に確認する。
+
+| 依頼文 | 期待する選択 |
+|---|---|
+| Kaggle の Titanic の公式ルールを取得して | nvidia-kaggle-skill |
+| 過去の類似コンペの解法を比較して実験候補を絞って | kaggle-knowledge-research |
+| 手元の論文 PDF から表を抽出して | pdf |
+| 手元の CSV だけで fold ごとの CV のばらつきを調べて | なし |
