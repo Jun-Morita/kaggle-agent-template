@@ -17,6 +17,8 @@ Claude Project（claude.ai/code）のクラウドthreadとローカルPCを併�
 
 ## 役割分担
 
+Projectを起点にする。coordinatorがクラウドthreadとローカルthread（Remote Control）へ作業を振り、ユーザーは方針・承認・mainへのmergeを受け持つ。
+
 - **クラウド**：仕様整理、外部調査、実装、テスト、合成データや小標本でのsmoke、記録の整理、レビュー。
 - **ローカル**：データ取得、Kaggle API操作、full評価、GPU学習、誤り分析、提出物の生成・検証、実提出。
 - 合成データのsmokeで確認できるのは実行経路だけで、scoreではない。データがない環境で評価値を作らない。
@@ -24,13 +26,14 @@ Claude Project（claude.ai/code）のクラウドthreadとローカルPCを併�
 ## 引き継ぎ
 
 1. **依頼する側**（多くはクラウド）：実験ディレクトリにコード・config・`SESSION_NOTES.md`のPlanを書き、データなしで通る範囲をテストする。Run Logに`queued`の行（実行コマンド・予算・必要なデータ）を足し、作業branchへpushする。
-2. **実行する側**（ローカル）：そのbranchをcheckoutし、未commitの変更がない状態で実行する。Run LogとResultsを実行環境・git SHA・実測値で更新し、同じbranchへpushする。
+2. **実行する側**（ローカルthread。使えないときはローカルでClaude Codeを直接起動する）：`git status --short`が空であることを確かめてからbranchをcheckoutして実行する。未commitの変更があれば切り替えずに報告する。Run LogとResultsを実行環境・git SHA・実測値で更新し、同じbranchへcommit・pushする。
 3. **判断**：記録にある実測値だけで採否を決める。新しいthreadはdefault branchから始まるので、次の作業が前提にする記録はmainへmergeしてから始める。
 
 - `data/`・`results/`・`.env`は環境を越えない。判断に必要な数値と小さな表は`SESSION_NOTES.md`へ書く。OOFなどの成果物が別の環境で必要になったら、受け渡し方法をユーザーと決める（datasetへのuploadは承認が必要）。
 - project memoryとローカルのmemoryは別物で、互いに見えない。実験の事実・数値・判断はrepoの記録に書く。
 - 同じbranch・同じ実験ディレクトリを複数の環境で同時に編集しない。
-- ローカルのcommitはユーザーが行う（`AGENTS.md`）。クラウドへ結果を返すにはpushまで必要なので、実行後にstaging対象とmessage案を示す。
+- ローカルthreadのcommitは作業branchに限る。`git add -A`を使わずパスを指定してstageし、commit前に`git status --short`で対象を確かめる。データ・モデル・`.env`・想定外の大きなファイルが対象に入るなら止めて報告する。ユーザーが直接起動したセッションでは、従来どおりmessage案を示す（`AGENTS.md`）。
+- ローカルthreadはPCが起動している間だけ動く。長い学習はバックグラウンドで起動してログを`results/`へ出し、完了を確かめてから記録する。
 
 ## 準備（ユーザーが行う）
 
@@ -39,8 +42,9 @@ Claude Project（claude.ai/code）のクラウドthreadとローカルPCを併�
 
    ```text
    Kaggleコンペ用のproject。作業ルールはrepoのAGENTS.md、環境の分担と引き継ぎはdocs/cloud_local.mdに従う。
-   - データやGPUが必要な学習・full評価・提出物の生成と、Kaggle API操作は、ローカルPCのthreadで実行する。
-   - クラウドthreadでは実装・調査・smoke・記録整理を行い、作業branchへcommit・pushする。
+   - データやGPUが必要な学習・full評価・提出物の生成と、Kaggle API操作は、ローカルPCのthreadで実行する。ローカルが使えないときはqueuedのまま残して報告する。
+   - クラウドthreadでは実装・調査・smoke・記録整理を行い、ローカルに頼むrunはqueuedで記録する。
+   - クラウド・ローカルのどのthreadも、作業branchに限りcommit・pushしてよい。mainへのmergeはユーザーが行う。
    - 実験の事実・数値・判断はrepoの記録に書く。project memoryだけに置かない。
    - 実提出・dataset uploadは必ずユーザーの承認を得る。
    ```

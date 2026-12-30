@@ -11,7 +11,7 @@
 - `uv run`で実行する。変更に合った検証を行い、未実施・失敗を明記する。metric変更時は手計算ケース等でテストする。フォールバックは意図した経路と発生件数を検査する。
 - 実提出・dataset upload・public dataset作成はユーザー承認後に行う。token・実データ・モデル・生成物はcommitしない。
 - 説明は簡潔な日本語で、変更・理由・検証を具体的に示す。事実と推測を分け、誇張・定型句・繰り返しを避ける。
-- commitはユーザーが実行する。区切りでstaging対象と短い英文1行のmessage案を示す。例：`docs: clarify validation checks`。クラウドセッションだけは作業branchへcommit・pushし、mainへの反映はユーザーが行う。
+- commitはユーザーが実行する。区切りでstaging対象と短い英文1行のmessage案を示す。例：`docs: clarify validation checks`。例外：クラウドセッションと、Project instructionsで許可されたローカルthreadは、作業branchに限りパスを指定してcommit・pushする。mainへの反映はユーザーが行う。
 
 ## 必要なときだけ読む
 
