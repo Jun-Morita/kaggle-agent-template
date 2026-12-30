@@ -36,7 +36,7 @@ Do not use it for unrelated ML training, generic notebook editing, general data 
 
 ## Workflows
 
-Read only the linked workflow needed for the task. In those examples, replace `python ./scripts/` with `uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/` and `kaggle` with `uv run --env-file .env kaggle`. For local-only operations, omit `--env-file .env`.
+Read only the linked workflow needed for the task. In those examples, replace `python ./scripts/` with `uv run --env-file .env python .claude/skills/nvidia-kaggle-skill/scripts/` and `kaggle` with `uv run --env-file .env kaggle`. For local-only operations, omit `--env-file .env`. Also omit it when `.env` is absent and `KAGGLE_API_TOKEN` is already set in the environment (e.g. cloud sessions); `uv run` fails on a missing env file.
 
 Before API or CLI calls, check token presence without printing it. This does not verify account access.
 

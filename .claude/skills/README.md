@@ -35,7 +35,7 @@ The research skill is maintained in this template, uses existing browsing tools,
 - Vendored revision: `2b78cf29f5f30680764292a6592de8d53d4147a8`
 - Upstream checked: 2026-12-18; `HEAD` matches the vendored revision (no update needed).
 - License: MIT; see `nvidia-kaggle-skill/LICENSE`
-- Local compatibility changes: removed unsupported `permissions` frontmatter, adapted commands to project-root `uv` and `.env`, and consolidated competition notes in `competition/overview.md`. Preserve these changes on update.
+- Local compatibility changes: removed unsupported `permissions` frontmatter, adapted commands to project-root `uv` and `.env` (with a note for environments that have no `.env`), and consolidated competition notes in `competition/overview.md`. Preserve these changes on update.
 
 Use this skill for Kaggle competitions. Claude Code discovers it from the project automatically; no user-level plugin installation is required. Do not use it for non-Kaggle competitions.
 

@@ -22,6 +22,7 @@
 ## Run Log
 
 smoke / full評価、完了・失敗・中断を区別する。run IDは一意にし、既存の成果物を上書きしない。config・metadata・成果物は参照先を記載する。
+別の環境に実行を頼むrunはStatusを`queued`とし、実行コマンド・予算・必要なデータを書く。実行した側が実行環境・git SHA・結果で更新する（`docs/cloud_local.md`）。
 
 | Run ID | Config / metadata | Runtime | Status | Artifacts / failure reason |
 |---|---|---|---|---|

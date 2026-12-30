@@ -150,6 +150,8 @@ CV と LB がずれたら、[validation checklist](docs/validation_checklist.md)
 | [docs/competition_report.md](docs/competition_report.md) | コンペ理解・発見・次の実験候補 |
 | [daily_reports/](daily_reports/README.md) | その日の判断・未解決事項・次アクション |
 
+クラウドとローカルを併用する場合、別の環境から見えるのはこの表のうち Git に入るものだけです。
+
 生の取得物は `references/raw/`、実験の生成物は `results/` に置き、Git に入れません。
 
 ## 同梱の skill
@@ -204,6 +206,16 @@ Node.js 18.18 以降と Codex の認証が必要で、テンプレートには�
 ```
 
 最初は `/codex:review` で読み取り専用のレビューを試せます。レビューにも Codex の利用枠を使います。詳細は[公式README](https://github.com/openai/codex-plugin-cc/blob/main/README.md)を参照してください。
+
+## クラウドとローカルを併用する（任意）
+
+[Claude Project](https://code.claude.com/docs/en/claude-projects) のように、クラウドのthreadで実装・調査を進め、データと GPU のあるローカル PC で学習・提出する使い方にも対応しています。追加の設定ファイルはなく、同じ `AGENTS.md`・skill・記録先をそのまま使います。
+
+- クラウドにはデータ・GPU・`.env` がありません。実装・調査・smoke・記録整理をクラウド、full評価・学習・提出をローカルに分けます。
+- 環境間で共有されるのは Git に入った記録だけです。実行を頼む run は `SESSION_NOTES.md` の Run Log に `queued` で書き、実行した側が実測値で更新します。
+- コンペ用 repo を GitHub（原則 private）に置き、Project に追加します。
+
+準備の手順、Project instructions に貼る文面、引き継ぎの流れは [docs/cloud_local.md](docs/cloud_local.md) にあります。
 
 ## 開発時の確認
 
