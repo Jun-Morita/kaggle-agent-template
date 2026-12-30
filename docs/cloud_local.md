@@ -10,7 +10,7 @@ Claude Project（claude.ai/code）のクラウドthreadとローカルPCを併�
 | 起点 | default branchの新しいclone。threadごとに別branch | 手元のcheckout |
 | あるもの | コード、Gitに入った記録、uv、PyPIへの接続 | データ、GPU、`.env`、`results/` |
 | ないもの | データ、GPU、`.env`、`results/`。kaggle.comは既定の接続先に載っていない | — |
-| 制約 | 目安は4 vCPU・16 GB RAM・30 GB disk、1コマンド最長10分。pushしていない変更は失われうる | PCが起動し、Remote Controlが有効な間だけ動く |
+| 制約 | 目安は4 vCPU・16 GB RAM・30 GB disk、1コマンド最長10分。pushしていない変更は失われうる | PCのsleep中は止まり、`claude remote-control`を終了すると停止する |
 | 読まれる設定 | `CLAUDE.md`（`AGENTS.md`）、skill、agent。`.claude/settings.json`のhook・envは適用されない | すべて |
 
 実際の有無は作業前に確認する：`ls data/raw`、`uv run python scripts/check_gpu.py`、`.env`または環境変数`KAGGLE_API_TOKEN`の有無（値は表示しない）。
@@ -33,7 +33,8 @@ Projectを起点にする。coordinatorがクラウドthreadとローカルthrea
 - project memoryとローカルのmemoryは別物で、互いに見えない。実験の事実・数値・判断はrepoの記録に書く。
 - 同じbranch・同じ実験ディレクトリを複数の環境で同時に編集しない。
 - ローカルthreadのcommitは作業branchに限る。`git add -A`を使わずパスを指定してstageし、commit前に`git status --short`で対象を確かめる。データ・モデル・`.env`・想定外の大きなファイルが対象に入るなら止めて報告する。ユーザーが直接起動したセッションでは、従来どおりmessage案を示す（`AGENTS.md`）。
-- ローカルthreadはPCが起動している間だけ動く。長い学習はバックグラウンドで起動してログを`results/`へ出し、完了を確かめてから記録する。
+- ローカルthreadはコンペ用フォルダ本体を共有するので、同時に1本だけ動かす。GPUを使う学習も1本ずつにする。
+- 長い学習はthreadから切り離して起動し、完了をログで確かめてから記録する（`docs/experiment_workflow.md`の実行と比較）。接続が切れたりPCがsleepしたときに実行中のコマンドが続くかは、公式文書に記載がない。
 
 ## 準備（ユーザーが行う）
 
@@ -49,7 +50,10 @@ Projectを起点にする。coordinatorがクラウドthreadとローカルthrea
    - 実提出・dataset uploadは必ずユーザーの承認を得る。
    ```
 
-3. ローカルPCでは従来どおり`.env`とデータを用意する。Projectからローカルのthreadを動かす場合はRemote Controlを有効にする。依存はどの環境でも`uv run`の初回実行で`uv.lock`から入る。
+3. ローカルPCでは従来どおり`.env`とデータを用意する。依存はどの環境でも`uv run`の初回実行で`uv.lock`から入る。
+4. ローカルthreadを使うときは、Claude Code v2.1.302以降でコンペ用フォルダから`claude remote-control`を起動したままにする。Projectの会話で「+」メニューの「Work locally」を選ぶか、依頼文でローカル実行と伝える。
+   - `--spawn`は既定の`same-dir`のままにする。`worktree`にするとthreadごとの作業場所に`data/`・`.env`・`results/`がなく、学習の成果物も本体に残らない。
+   - Projectから始めたローカルthreadは既定でauto modeで動く。変える場合は`claude remote-control --settings <file>`で指定する。
 
 ### クラウドからKaggle APIを使う場合（任意・未検証）
 

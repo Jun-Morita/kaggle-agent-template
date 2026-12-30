@@ -82,7 +82,7 @@ competition/overview.md に沿って workspace/exp001_baseline に最小baseline
 まず提出ファイルを生成・検証できるところまで進めてください。
 ```
 
-`train.py` は config の読み込み、seed の設定、実行情報の保存だけを行うひな形です。
+`train.py` は config の読み込み、seed の設定、実行情報の保存だけを行うひな形です。`run.sh` は実行ログを `results/logs/` に残し、最終行に終了状態を書きます。
 コンペに合わせて実装した後、ルートから次で実行できます。
 
 ```bash

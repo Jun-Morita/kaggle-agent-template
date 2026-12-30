@@ -8,6 +8,7 @@
 - 最小baselineで評価から提出物の生成・検証まで通す。group・時間・重複に応じたfoldを`workspace/folds/`にversion付きで保存し、変更時は理由を記録してanchorも再評価する。
 - seed・fold・metric・主要パラメータはconfigに置く。`repro.set_seed()`でseedを適用し、`write_run_metadata()`でgit SHA・dirty state・config hash・ライブラリversionを記録する。
 - 小さなsmokeからfull評価へ進む。fold別score・平均と標準偏差・overall OOF・実行時間・重要subgroupを区別し、anchorと同じ条件で比較する。
+- 数分を超える実行は`tmux`や`nohup`でセッションから切り離して起動する。`run.sh`は`results/logs/`へログを残し、最終行に`exit_status`を書くので、完了と成否はそこで確かめる。GPUを使う学習は同時に1本にする。
 - runごとの予測保存・対象行の対応は`workspace/README.md`に従う。失敗・中断もRun Logへ残し、不完全な予測をensembleに使わない。anchor・比較・提出再現に必要な成果物は保持する。
 
 ## 次の実験と判断
